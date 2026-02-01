@@ -24,30 +24,30 @@ export default function Home() {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true); // Tandai bahwa kita sudah di browser
-    let isMounted = true;
+    setIsClient(true);
 
-    const setup = async () => {
-      setIsLoading(true); // Mulai loading
-      const { data } = await supabase.auth.getUser();
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+      fetchTransaksi(user?.id);
+      setIsLoading(false);
+    };
+    getUser();
 
-      if (isMounted) {
-        if (data?.user) {
-          setUser(data.user);
-          await fetchTransaksi(data.user.id); // Tunggu data sampai
-        } else {
-          setUser(null);
-          await fetchTransaksi();
-        }
-        setIsLoading(false); // Selesai loading SETELAH data dapat
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN') {
+        setUser(session?.user);
+        fetchTransaksi(session?.user?.id);
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        fetchTransaksi();
       }
-    };
+    });
 
-    setup();
     return () => {
-      isMounted = false;
-    };
-  }, []); // <--- JANGAN LUPA ARRAY KOSONG INI
+      authListener.subscription.unsubscribe();
+    }
+  }, [])
 
   async function fetchTransaksi(userId?: string) {
     let query = supabase.from("transaksi").select("*");
@@ -141,6 +141,17 @@ export default function Home() {
     },
   ].filter((d) => d.value > 0);
 
+  const logout = async () => {
+  await supabase.auth.signOut();
+  
+  // Bersihkan semua state secara manual agar UI langsung berubah
+  setUser(null);
+  setTransaksi([]); 
+  
+  // Ambil kembali data anonim (karena status sekarang sudah tidak login)
+  fetchTransaksi();
+};
+
   return (
     <main className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
       {/* Top Navigation / Header */}
@@ -161,7 +172,7 @@ export default function Home() {
                 alt="profile"
               />
               <button
-                onClick={() => supabase.auth.signOut()}
+                onClick={logout}
                 className="text-sm font-medium text-slate-500 hover:text-red-600 transition"
               >
                 Keluar
