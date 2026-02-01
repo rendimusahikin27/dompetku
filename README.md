@@ -47,7 +47,7 @@ npm run dev
 
 📸 Preview
 
-
+![Preview Aplikasi](./screenshots/preview.png)
 
 Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
 
