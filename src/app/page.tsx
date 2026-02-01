@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { Car, PlusCircle, ShoppingBag, Trash2, Utensils, Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -10,21 +11,45 @@ export default function Home() {
   const [inputNama, setInputNama] = useState("");
   const [inputHarga, setInputHarga] = useState("");
   const [inputKategori, setInputKategori] = useState("Lainnya");
+  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    fetchTransaksi();
+    const checkUser = async () => {
+      const { data: { user } } = async () => {
+        setUser(user);
+        fetchTransaksi(user?.id);
+      }
+    }
+    checkUser();
   }, []);
 
-  async function fetchTransaksi() {
-    const { data } = await supabase.from("transaksi").select("*").order("created_at", { ascending: false });
+  async function fetchTransaksi(userId?: string) {
+    let query = supabase.from("transaksi").select("*");
+
+    if (userId) {
+      // Jika login, ambil data milik user TERSEBUT atau data anonim
+      query = query.or(`user_id.eq.${userId},user_id.is.null`);
+    } else {
+      // Jika tidak login, hanya ambil data yang user_idnya null (anonim)
+      query = query.is('user_id', null);
+    }
+
+    const { data } = await query.order("created_at", { ascending: false });
 
     if (data) setTransaksi(data);
   }
 
   const tambahTransaksi = async () => {
     if (!inputNama || !inputHarga) return;
+
+    const payload = {
+      nama: inputNama,
+      harga: Number(inputHarga),
+      kategori: inputKategori,
+      user_id: user ? user.id : null
+    };
     
-    const { data, error } = await supabase.from("transaksi").insert([{ nama: inputNama, harga: Number(inputHarga), kategori: inputKategori }]).select();
+    const { data, error } = await supabase.from("transaksi").insert([payload]).select();
 
     if (!error && data) {
       setTransaksi([data[0], ...transaksi]);
@@ -45,6 +70,18 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6 md:p-12">
+      {/* Letakkan di bagian paling atas di dalam main */}
+<div className="flex justify-between items-center mb-6">
+  <p className="text-sm text-gray-500">
+    Mode: <span className="font-bold text-blue-600">{user ? "Personal" : "Anonim"}</span>
+  </p>
+  {user ? (
+    <button onClick={() => supabase.auth.signOut()} className="text-sm bg-gray-200 px-3 py-1 rounded-lg">Logout</button>
+  ) : (
+    <button onClick={() => supabase.auth.signInWithOAuth({ provider: 'google' })} className="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-lg">Login</button>
+  )}
+</div>
+
       <div className="max-w-xl mx-auto">
         {/* Header Card */}
         <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-lg mb-8">
