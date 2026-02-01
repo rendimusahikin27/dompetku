@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💰 Dompetku - Personal Finance Tracker
 
-## Getting Started
+Dompetku adalah aplikasi pelacak keuangan modern yang dibangun dengan **Next.js 14**, **Supabase**, dan **Tailwind CSS**. Aplikasi ini memungkinkan pengguna untuk mencatat transaksi secara anonim maupun personal melalui integrasi Google OAuth.
 
-First, run the development server:
+
+
+## 🚀 Fitur Utama
+
+-   **Google OAuth Integration**: Masuk dengan akun Google untuk menyimpan data secara pribadi.
+-   **Anonymous Mode**: Tetap bisa mencatat transaksi tanpa harus login (data disimpan sebagai anonim).
+-   **Data Visualization**: Grafik alokasi dana interaktif menggunakan **Recharts**.
+-   **Export Reports**: Ekspor riwayat transaksi ke format **CSV** dan **PDF** (menggunakan jsPDF).
+-   **Responsive Design**: Antarmuka modern yang dioptimalkan untuk perangkat mobile dan desktop.
+-   **Real-time Auth**: Sinkronisasi status login/logout tanpa perlu refresh halaman.
+
+## 🛠️ Tech Stack
+
+-   **Framework**: Next.js 14 (App Router)
+-   **Database & Auth**: Supabase
+-   **Styling**: Tailwind CSS
+-   **Icons**: Lucide React
+-   **Charts**: Recharts
+-   **PDF Engine**: jsPDF & jsPDF-AutoTable
+
+## 📦 Jalankan Secara Lokal
+
+1. Clone repositori ini:
+   ```bash
+   git clone [https://github.com/username-kamu/dompetku.git](https://github.com/username-kamu/dompetku.git)
+Instal dependensi:
+
+Bash
+npm install
+Buat file .env.local dan masukkan kredensial Supabase kamu:
+
+Cuplikan kode
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+Jalankan server pengembangan:
+
+Bash
+npm run dev
+📸 Preview
+(Opsional: Kamu bisa menambahkan screenshot aplikasi di sini setelah deploy nanti)
+
+Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
+
+
+---
+
+### Tips Tambahan:
+Nanti setelah aplikasi kamu terbit di Vercel, jangan lupa kembali ke file ini untuk menambahkan link **Live Demo** di bawah judul utama. Contoh:
+`[Live Demo](https://dompetku-kamu.vercel.app)`
+
+### Pesan Commit:
+Mari kita tandai dokumentasi ini:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git add README.md
+git commit -m "docs: menambahkan dokumentasi README yang lengkap"
+git push origin main

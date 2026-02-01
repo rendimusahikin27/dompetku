@@ -14,16 +14,16 @@ import { useEffect, useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+interface Transaksi {
+  id: number;
+  nama: string;
+  harga: number;
+  kategori: string;
+  created_at?: string;
+}
+
 export default function Home() {
-  const [transaksi, setTransaksi] = useState<
-    { 
-      id: number; 
-      nama: string; 
-      harga: number; 
-      kategori: string;
-      created_at?: string;
-     }[]
-  >([]);
+  const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
   const [inputNama, setInputNama] = useState("");
   const [inputHarga, setInputHarga] = useState("");
   const [inputKategori, setInputKategori] = useState("Lainnya");
@@ -178,7 +178,7 @@ export default function Home() {
     autoTable(doc, {
       startY: 50,
       head: [["No", "Nama Transaksi", "Kategori", "Harga", "Tanggal"]],
-      body: transaksi.map((t, index) => [
+      body: transaksi.map((t: Transaksi, index: number) => [
         index + 1,
         t.nama,
         t.harga,
