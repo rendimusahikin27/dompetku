@@ -437,7 +437,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="flex gap-2 w-full sm:w-auto items-center">
+        <div className="flex gap-2 w-full sm:w-auto items-center mt-2">
           <button
             onClick={exportCSV}
             className="flex-1 sm:flex-none text-[10px] font-bold text-slate-600 hover:bg-slate-100 px-3 py-2 rounded-lg transition border border-slate-200 flex items-center justify-center gap-2"
