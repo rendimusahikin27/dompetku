@@ -437,13 +437,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
-        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">
-          Riwayat Terakhir
-        </h3>
-        <div className="flex gap-2 w-full sm:w-auto">
+        <div className="flex gap-2 w-full sm:w-auto items-center">
           <button
             onClick={exportCSV}
             className="flex-1 sm:flex-none text-[10px] font-bold text-slate-600 hover:bg-slate-100 px-3 py-2 rounded-lg transition border border-slate-200 flex items-center justify-center gap-2"
