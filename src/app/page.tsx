@@ -8,6 +8,7 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 
@@ -106,6 +107,37 @@ export default function Home() {
 
   if (isLoading) return <div className="p-10 text-center">Memuat data...</div>;
 
+  const dataGrafik = [
+    {
+      name: "Makanan",
+      value: transaksi
+        .filter((t) => t.kategori === "Makanan")
+        .reduce((acc, curr) => acc + curr.harga, 0),
+      color: "#3b82f6",
+    },
+    {
+      name: "Transport",
+      value: transaksi
+        .filter((t) => t.kategori === "Transport")
+        .reduce((acc, curr) => acc + curr.harga, 0),
+      color: "#10b981",
+    },
+    {
+      name: "Belanja",
+      value: transaksi
+        .filter((t) => t.kategori === "Belanja")
+        .reduce((acc, curr) => acc + curr.harga, 0),
+      color: "#f59e0b",
+    },
+    {
+      name: "Lainnya",
+      value: transaksi
+        .filter((t) => t.kategori === "Lainnya")
+        .reduce((acc, curr) => acc + curr.harga, 0),
+      color: "#6366f1",
+    },
+  ].filter((d) => d.value > 0);
+
   return (
     <main className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
       {/* Top Navigation / Header */}
@@ -153,6 +185,63 @@ export default function Home() {
             Rp {total.toLocaleString("id-ID")}
           </h2>
         </div>
+
+        {/* Chart Section */}
+        {transaksi.length > 0 && (
+          <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 mb-8 flex flex-col items-center">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 w-full text-center">
+              Alokasi Dana
+            </h3>
+            <div className="w-full h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={dataGrafik}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={80}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {dataGrafik.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={entry.color}
+                        stroke="none"
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "none",
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    }}
+                    formatter={(value: number) =>
+                      `Rp ${value.toLocaleString("id-ID")}`
+                    }
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Legend (Keterangan Warna) */}
+            <div className="flex flex-wrap justify-center gap-4 mt-2">
+              {dataGrafik.map((item) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <div
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="text-xs font-bold text-slate-600">
+                    {item.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Input Section - Floating Style */}
         <div className="bg-white p-2 rounded-[1.5rem] shadow-sm border border-slate-100 mb-10 flex flex-col sm:flex-row gap-2">
