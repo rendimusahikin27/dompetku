@@ -1,0 +1,126 @@
+"use client";
+import { Car, PlusCircle, ShoppingBag, Trash2, Utensils, Wallet } from "lucide-react";
+import { useState } from "react";
+
+export default function Home() {
+  const [transaksi, setTransaksi] = useState<
+    { id: number; nama: string; harga: number; kategory: string }[]
+  >([]);
+  const [inputNama, setInputNama] = useState("");
+  const [inputHarga, setInputHarga] = useState("");
+  const [inputKategori, setInputKategori] = useState("Lainnya");
+
+  const tambahTransaksi = () => {
+    if (!inputNama || !inputHarga) return;
+
+    const baru = {
+      id: Date.now(),
+      nama: inputNama,
+      harga: Number(inputHarga),
+      kategori: inputKategori,
+    };
+    setTransaksi([baru, ...transaksi]);
+    setInputNama("");
+    setInputHarga("");
+  };
+
+  const hapusTransaksi = (id: number) => {
+    setTransaksi(transaksi.filter((item) => item.id !== id));
+  };
+
+  const total = transaksi.reduce((acc, curr) => acc + curr.harga, 0);
+
+  return (
+    <main className="min-h-screen bg-gray-50 p-6 md:p-12">
+      <div className="max-w-xl mx-auto">
+        {/* Header Card */}
+        <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-lg mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <Wallet size={24} />
+            <h1 className="text-xl font-medium">Total Pengeluaran</h1>
+          </div>
+          <p className="text-4xl font-bold">
+            Rp {total.toLocaleString("id-ID")}
+          </p>
+        </div>
+
+        {/* Input Form Card */}
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+          <div className="grid grid-cols-1 gap-4">
+            <input
+              className="p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
+              placeholder="Sedang belanja apa?"
+              value={inputNama}
+              onChange={(e) => setInputNama(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <input
+                className="flex-1 p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
+                type="number"
+                placeholder="Harga..."
+                value={inputHarga}
+                onChange={(e) => setInputHarga(e.target.value)}
+              />
+              <select
+                className="p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
+                value={inputKategori}
+                onChange={(e) => setInputKategori(e.target.value)}
+              >
+                <option value="Makanan">Makanan</option>
+                <option value="Transport">Transport</option>
+                <option value="Belanja">Belanja</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <button
+              onClick={tambahTransaksi}
+              className="flex items-center justify-center gap-2 bg-blue-600 text-white p-3 rounded-xl font-semibold hover:bg-blue-700 transition"
+            >
+              <PlusCircle size={20} />
+            </button>
+          </div>
+        </div>
+
+        {/* List Transaksi */}
+        <div className="space-y-4">
+          <h2 className="text-gray-500 font-medium px-2">Riwayat Transaksi</h2>
+
+          {transaksi.length === 0 && (
+            <p className="text-center text-gray-400 py-10">
+              Belum ada catatan hari ini
+            </p>
+          )}
+
+          {transaksi.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white p-4 rounded-2xl flex items-center justify-between shadow-sm border border-gray-50 group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
+                  {item.kategori === "Makanan" && <Utensils size={18} />}
+                  {item.kategori === "Transport" && <Car size={18} />}
+                  {item.kategori === "Belanja" && <ShoppingBag size={18} />}
+                  {item.kategori === "Lainnya" && <Wallet size={18} />}
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-800">{item.nama}</p>
+                  <p className="text-xs text-gray-400">{item.kategori}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <p className="font-bold text-red-500">- {item.harga.toLocaleString('id-ID')}</p>
+                <button
+                onClick={() => hapusTransaksi(item.id)}
+                className="text-gray-300 hover:text-red-500 transition-colors"
+                >
+                  <Trash2 size={18} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
