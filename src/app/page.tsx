@@ -21,30 +21,33 @@ export default function Home() {
   const [inputKategori, setInputKategori] = useState("Lainnya");
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true); // Tandai bahwa kita sudah di browser
     let isMounted = true;
 
     const setup = async () => {
+      setIsLoading(true); // Mulai loading
       const { data } = await supabase.auth.getUser();
 
       if (isMounted) {
         if (data?.user) {
           setUser(data.user);
-          fetchTransaksi(data.user.id);
+          await fetchTransaksi(data.user.id); // Tunggu data sampai
         } else {
           setUser(null);
-          fetchTransaksi();
+          await fetchTransaksi();
         }
+        setIsLoading(false); // Selesai loading SETELAH data dapat
       }
     };
 
     setup();
-    setIsLoading(false);
     return () => {
       isMounted = false;
     };
-  });
+  }, []); // <--- JANGAN LUPA ARRAY KOSONG INI
 
   async function fetchTransaksi(userId?: string) {
     let query = supabase.from("transaksi").select("*");
@@ -187,7 +190,7 @@ export default function Home() {
         </div>
 
         {/* Chart Section */}
-        {transaksi.length > 0 && (
+        {isClient && transaksi.length > 0 && (
           <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 mb-8 flex flex-col items-center">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 w-full text-center">
               Alokasi Dana
