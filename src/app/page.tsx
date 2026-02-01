@@ -318,9 +318,10 @@ export default function Home() {
                       border: "none",
                       boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                     }}
-                    cursor={{ fill: "transparent" }} // Menghilangkan bayangan kursor saat hover
-                    formatter={(value: number) =>
-                      `Rp ${value.toLocaleString("id-ID")}`
+                    cursor={{ fill: "transparent" }}
+                    // Ubah (value: number) menjadi (value: any) atau (value: number | any)
+                    formatter={(value: any) =>
+                      `Rp ${Number(value).toLocaleString("id-ID")}`
                     }
                   />
                 </PieChart>
