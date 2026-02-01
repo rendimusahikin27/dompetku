@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 
 export default function Home() {
   const [transaksi, setTransaksi] = useState<
-    { id: number; nama: string; harga: number; kategory: string }[]
+    { id: number; nama: string; harga: number; kategori: string }[]
   >([]);
   const [inputNama, setInputNama] = useState("");
   const [inputHarga, setInputHarga] = useState("");
@@ -194,7 +194,8 @@ export default function Home() {
             </h3>
             <div className="w-full h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
+                <PieChart accessibilityLayer={false}>
+                  {/* accessibilityLayer={false} akan mematikan lapisan aksesibilitas bawaan yang sering bikin bug visual */}
                   <Pie
                     data={dataGrafik}
                     cx="50%"
@@ -203,13 +204,10 @@ export default function Home() {
                     outerRadius={80}
                     paddingAngle={5}
                     dataKey="value"
+                    stroke="none"
                   >
                     {dataGrafik.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={entry.color}
-                        stroke="none"
-                      />
+                      <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
                   <Tooltip
@@ -218,6 +216,7 @@ export default function Home() {
                       border: "none",
                       boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                     }}
+                    cursor={{ fill: "transparent" }} // Menghilangkan bayangan kursor saat hover
                     formatter={(value: number) =>
                       `Rp ${value.toLocaleString("id-ID")}`
                     }
@@ -261,34 +260,34 @@ export default function Home() {
               onChange={(e) => setInputHarga(e.target.value)}
             />
           </div>
-          <select
-            className="w-full bg-slate-50 p-3 pr-8 rounded-xl text-xs font-bold uppercase tracking-wider outline-none cursor-pointer appearance-none hover:bg-slate-100 transition focus:ring-2 focus:ring-blue-100 border-none"
-            value={inputKategori}
-            onChange={(e) => setInputKategori(e.target.value)}
-          >
-            <option value="Makanan">Makan</option>
-            <option value="Transport">Transport</option>
-            <option value="Belanja">Belanja</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
-          {/* Panah kustom agar tetap terlihat seperti dropdown tapi lebih minimalis */}
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-            <svg
-              width="10"
-              height="6"
-              viewBox="0 0 10 6"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+
+          {/* 1. Pastikan ada w-full dan relative */}
+          <div className="relative w-full sm:flex-1 h-fit">
+            <select
+              className="w-full bg-slate-50 p-4 pr-10 rounded-xl text-xs font-bold uppercase tracking-wider outline-none cursor-pointer appearance-none border-none focus:ring-2 focus:ring-blue-100 transition"
+              value={inputKategori}
+              onChange={(e) => setInputKategori(e.target.value)}
             >
-              <path
-                d="M1 1L5 5L9 1"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+              <option value="Makanan">Makan</option>
+              <option value="Transport">Transport</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+
+            {/* 2. Ikon panah ini sekarang akan terkunci di dalam kotak select */}
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                <path
+                  d="M1 1L5 5L9 1"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
+
           <button
             onClick={tambahTransaksi}
             className="bg-blue-600 text-white p-4 rounded-[1.2rem] hover:bg-blue-700 transition active:scale-95"

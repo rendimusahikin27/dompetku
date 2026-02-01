@@ -24,3 +24,17 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Menghilangkan kotak fokus otomatis dari Recharts */
+.recharts-surface:focus {
+  outline: none;
+}
+
+.recharts-wrapper:focus {
+  outline: none;
+}
+
+/* Memastikan tidak ada elemen aksesibilitas yang "bocor" secara visual */
+.recharts-accessibility-layer {
+  display: none;
+}
