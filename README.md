@@ -47,6 +47,7 @@ npm run dev
 
 📸 Preview
 
+![Uploading Screenshot 2026-02-01 223004.png…]()
 
 
 Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
