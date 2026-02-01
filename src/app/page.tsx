@@ -16,7 +16,13 @@ import autoTable from "jspdf-autotable";
 
 export default function Home() {
   const [transaksi, setTransaksi] = useState<
-    { id: number; nama: string; harga: number; kategori: string }[]
+    { 
+      id: number; 
+      nama: string; 
+      harga: number; 
+      kategori: string;
+      created_at?: string;
+     }[]
   >([]);
   const [inputNama, setInputNama] = useState("");
   const [inputHarga, setInputHarga] = useState("");
