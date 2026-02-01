@@ -22,47 +22,55 @@ export default function Home() {
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    const checkUser = async () => {
-      // Panggil fungsi supabase dengan benar menggunakan await
-      const { data, error } = await supabase.auth.getUser();
+    let isMounted = true;
 
-      if (data?.user) {
-        setUser(data.user);
-        fetchTransaksi(data.user.id);
-      } else {
-        setUser(null);
-        fetchTransaksi();
+    const setup = async () => {
+      const { data } = await supabase.auth.getUser();
+
+      if (isMounted) {
+        if (data?.user) {
+          setUser(data.user);
+          fetchTransaksi(data.user.id);
+        } else {
+          setUser(null);
+          fetchTransaksi();
+        }
       }
     };
 
-    checkUser();
+    setup();
     setIsLoading(false);
-  })
+    return () => {
+      isMounted = false;
+    };
+  });
 
   async function fetchTransaksi(userId?: string) {
     let query = supabase.from("transaksi").select("*");
 
     if (userId) {
       // Jika login, ambil data milik user TERSEBUT atau data anonim
-      query = query.or(`user_id.eq.${userId},user_id.is.null`);
+      query = query.eq("user_id", userId);
     } else {
       // Jika tidak login, hanya ambil data yang user_idnya null (anonim)
       query = query.is("user_id", null);
     }
 
-    const { data } = await query.order("created_at", { ascending: false });
+    const { data, error } = await query.order("created_at", {
+      ascending: false,
+    });
 
-    if (data) setTransaksi(data);
+    if (!error && data) setTransaksi(data);
   }
 
   const loginGoogle = async () => {
     await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider: "google",
       options: {
         redirectTo: window.location.origin,
-      }
-    })
-  }
+      },
+    });
+  };
 
   const tambahTransaksi = async () => {
     if (!inputNama || !inputHarga) return;
@@ -99,130 +107,141 @@ export default function Home() {
   if (isLoading) return <div className="p-10 text-center">Memuat data...</div>;
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-12">
-      {/* Letakkan di bagian paling atas di dalam main */}
-      <div className="flex justify-between items-center mb-6">
-        <p className="text-sm text-gray-500">
-          Mode:{" "}
-          <span className="font-bold text-blue-600">
-            {user ? "Personal" : "Anonim"}
-          </span>
-        </p>
-        {user ? (
-          <button
-            onClick={() => supabase.auth.signOut()}
-            className="text-sm bg-gray-200 px-3 py-1 rounded-lg"
-          >
-            Logout
-          </button>
-        ) : (
-          <button
-            onClick={() =>
-              supabase.auth.signInWithOAuth({ provider: "google" })
-            }
-            className="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-lg"
-          >
-            Login
-          </button>
-        )}
-      </div>
-
-      <div className="max-w-xl mx-auto">
-        {/* Header Card */}
-        <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-lg mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Wallet size={24} />
-            <h1 className="text-xl font-medium">Total Pengeluaran</h1>
-          </div>
-          <p className="text-4xl font-bold">
-            Rp {total.toLocaleString("id-ID")}
-          </p>
-        </div>
-
-        {/* Input Form Card */}
-        <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
-          <div className="flex flex-col gap-3">
-            <input
-              className="p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
-              placeholder="Sedang belanja apa?"
-              value={inputNama}
-              onChange={(e) => setInputNama(e.target.value)}
-            />
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                className="flex-1 p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
-                type="number"
-                placeholder="Harga..."
-                value={inputHarga}
-                onChange={(e) => setInputHarga(e.target.value)}
-              />
-              <select
-                className="p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
-                value={inputKategori}
-                onChange={(e) => setInputKategori(e.target.value)}
-              >
-                <option value="Makanan">Makanan</option>
-                <option value="Transport">Transport</option>
-                <option value="Belanja">Belanja</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
+    <main className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
+      {/* Top Navigation / Header */}
+      <nav className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-10">
+        <div className="max-w-2xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 p-2 rounded-lg text-white">
+              <Wallet size={20} />
             </div>
-            <button
-              onClick={tambahTransaksi}
-              className="flex items-center justify-center gap-2 bg-blue-600 text-white p-3 rounded-xl font-semibold hover:bg-blue-700 transition"
-            >
-              <PlusCircle size={20} />
-            </button>
+            <span className="font-bold text-lg tracking-tight">Dompetku</span>
           </div>
+
+          {user ? (
+            <div className="flex items-center gap-3">
+              <img
+                src={user.user_metadata.avatar_url}
+                className="w-8 h-8 rounded-full border"
+                alt="profile"
+              />
+              <button
+                onClick={() => supabase.auth.signOut()}
+                className="text-sm font-medium text-slate-500 hover:text-red-600 transition"
+              >
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={loginGoogle}
+              className="text-sm font-semibold bg-slate-900 text-white px-4 py-2 rounded-full hover:bg-slate-800 transition"
+            >
+              Masuk
+            </button>
+          )}
+        </div>
+      </nav>
+
+      <div className="max-w-2xl mx-auto px-6 py-8">
+        {/* Hero Stats Card */}
+        <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-[2rem] p-8 text-white shadow-xl shadow-blue-200 mb-10">
+          <p className="text-blue-100 text-sm font-medium mb-1">
+            Total Pengeluaran {user ? "Pribadi" : "Anonim"}
+          </p>
+          <h2 className="text-4xl font-bold">
+            Rp {total.toLocaleString("id-ID")}
+          </h2>
         </div>
 
-        {/* List Transaksi */}
-        <div className="space-y-4">
-          <h2 className="text-gray-500 font-medium px-2">Riwayat Transaksi</h2>
+        {/* Input Section - Floating Style */}
+        <div className="bg-white p-2 rounded-[1.5rem] shadow-sm border border-slate-100 mb-10 flex flex-col sm:flex-row gap-2">
+          <input
+            className="flex-[2] p-4 bg-transparent outline-none text-sm"
+            placeholder="Nama transaksi..."
+            value={inputNama}
+            onChange={(e) => setInputNama(e.target.value)}
+          />
+          <div className="flex items-center border-l border-slate-100 px-2 gap-2">
+            <span className="text-slate-400 text-sm pl-2">Rp</span>
+            <input
+              className="w-24 p-2 bg-transparent outline-none text-sm font-semibold"
+              type="number"
+              placeholder="0"
+              value={inputHarga}
+              onChange={(e) => setInputHarga(e.target.value)}
+            />
+          </div>
+          <select
+            className="w-full bg-slate-50 p-3 pr-8 rounded-xl text-xs font-bold uppercase tracking-wider outline-none cursor-pointer appearance-none hover:bg-slate-100 transition focus:ring-2 focus:ring-blue-100 border-none"
+            value={inputKategori}
+            onChange={(e) => setInputKategori(e.target.value)}
+          >
+            <option value="Makanan">Makan</option>
+            <option value="Transport">Transport</option>
+            <option value="Belanja">Belanja</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          {/* Panah kustom agar tetap terlihat seperti dropdown tapi lebih minimalis */}
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+            <svg
+              width="10"
+              height="6"
+              viewBox="0 0 10 6"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M1 1L5 5L9 1"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <button
+            onClick={tambahTransaksi}
+            className="bg-blue-600 text-white p-4 rounded-[1.2rem] hover:bg-blue-700 transition active:scale-95"
+          >
+            <PlusCircle size={20} />
+          </button>
+        </div>
 
-          {transaksi.length === 0 && (
-            <p className="text-center text-gray-400 py-10">
-              Belum ada catatan hari ini
-            </p>
-          )}
-
+        {/* List Section */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">
+            Riwayat Terakhir
+          </h3>
           {transaksi.map((item) => (
             <div
               key={item.id}
-              className="bg-white p-4 rounded-2xl flex items-center justify-between shadow-sm border border-gray-50 group"
+              className="group bg-white hover:bg-slate-50 p-4 rounded-2xl flex items-center justify-between transition border border-transparent hover:border-slate-200"
             >
-
-              <div className={`absolute left-0 top-0 bottom-0 w-1 ${item.user_id ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-
               <div className="flex items-center gap-4">
-                <div className={`p-3 ${item.user_id ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
-                  {item.kategori === "Makanan" && <Utensils size={18} />}
-                  {item.kategori === "Transport" && <Car size={18} />}
-                  {item.kategori === "Belanja" && <ShoppingBag size={18} />}
-                  {item.kategori === "Lainnya" && <Wallet size={18} />}
+                <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500 group-hover:bg-white transition">
+                  {item.kategori === "Makanan" && <Utensils size={20} />}
+                  {item.kategori === "Transport" && <Car size={20} />}
+                  {item.kategori === "Belanja" && <ShoppingBag size={20} />}
+                  {item.kategori === "Lainnya" && <Wallet size={20} />}
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-800">{item.nama}</p>
-                  {/* Label Kecil */}
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full border ${item.user_id ? 'border-green-200 text-green-600 bg-green-50' : 'border-gray-200 text-gray-400 bg-gray-50'}`}>
-                    {item.user_id ? 'Personal' : 'Anonim'}
-                  </span>
-                  <p className="text-xs text-gray-400">{item.kategori}</p>
+                  <p className="font-bold text-slate-700">{item.nama}</p>
+                  <p className="text-xs font-medium text-slate-400">
+                    {item.kategori}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <p className="font-bold text-red-500">
-                  - {item.harga.toLocaleString("id-ID")}
+                <p className="font-bold text-slate-900">
+                  Rp {item.harga.toLocaleString("id-ID")}
                 </p>
-                {/* Tombol hapus hanya muncul jika itu data miliknya atau jika data itu anonim (opsional) */}
-                {(user?.id == item.user_id || !item.user_id) && (
                 <button
                   onClick={() => hapusTransaksi(item.id)}
-                  className="text-gray-300 hover:text-red-500 transition-colors"
+                  className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition"
                 >
                   <Trash2 size={18} />
                 </button>
-                )}
               </div>
             </div>
           ))}
