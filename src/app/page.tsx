@@ -11,6 +11,8 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export default function Home() {
   const [transaksi, setTransaksi] = useState<
@@ -140,6 +142,50 @@ export default function Home() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const exportPDF = () => {
+    if (transaksi.length === 0) return alert("Tidak ada data untuk diekspor");
+
+    const doc = new jsPDF();
+
+    // Tambah Judul
+    doc.setFontSize(18);
+    doc.text("Laporan Pengeluaran Dompetku", 14, 22);
+
+    // Tambahkan Informasi Sub-judul
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+    doc.text(
+      `Tipe Laporan: ${user ? "Akun Pribadi (" + user.email + ")" : "Anonim"}`,
+      14,
+      30,
+    );
+    doc.text(
+      `Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}`,
+      14,
+      37,
+    );
+    doc.text(`Total Pengeluaran: Rp ${total.toLocaleString("id-ID")}`, 14, 44);
+
+    // Buat table transaksi
+    autoTable(doc, {
+      startY: 50,
+      head: [["No", "Nama Transaksi", "Kategori", "Harga", "Tanggal"]],
+      body: transaksi.map((t, index) => [
+        index + 1,
+        t.nama,
+        t.harga,
+        t.kategori,
+        `Rp ${total.toLocaleString("id-ID")}`,
+        new Date(t.created_at || Date.now()).toLocaleDateString("id-ID"),
+      ]),
+      headStyles: { fillColor: [59, 130, 246] },
+      styles: { fontSize: 10 },
+    });
+
+    // Simpan PDF
+    doc.save(`Laporan_Dompetku_${user ? "Pribadi" : "Anonim"}`);
   };
 
   const total = transaksi.reduce((acc, curr) => acc + curr.harga, 0);
@@ -386,30 +432,52 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">
           Riwayat Terakhir
         </h3>
-        <button
-          onClick={exportCSV}
-          className="text-xs font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition border border-blue-100 flex items-center gap-2"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <div className="flex gap-2 w-full sm:w-auto">
+          <button
+            onClick={exportCSV}
+            className="flex-1 sm:flex-none text-[10px] font-bold text-slate-600 hover:bg-slate-100 px-3 py-2 rounded-lg transition border border-slate-200 flex items-center justify-center gap-2"
           >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          Export CSV
-        </button>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            CSV
+          </button>
+          <button
+            onClick={exportPDF}
+            className="flex-1 sm:flex-none text-[10px] font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg transition border border-red-100 flex items-center justify-center gap-2"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            PDF
+          </button>
+        </div>
       </div>
     </main>
   );
