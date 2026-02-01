@@ -1,6 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Car, PlusCircle, ShoppingBag, Trash2, Utensils, Wallet } from "lucide-react";
+import {
+  Car,
+  PlusCircle,
+  ShoppingBag,
+  Trash2,
+  Utensils,
+  Wallet,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 
@@ -11,17 +18,26 @@ export default function Home() {
   const [inputNama, setInputNama] = useState("");
   const [inputHarga, setInputHarga] = useState("");
   const [inputKategori, setInputKategori] = useState("Lainnya");
+  const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     const checkUser = async () => {
-      const { data: { user } } = async () => {
-        setUser(user);
-        fetchTransaksi(user?.id);
+      // Panggil fungsi supabase dengan benar menggunakan await
+      const { data, error } = await supabase.auth.getUser();
+
+      if (data?.user) {
+        setUser(data.user);
+        fetchTransaksi(data.user.id);
+      } else {
+        setUser(null);
+        fetchTransaksi();
       }
-    }
+    };
+
     checkUser();
-  }, []);
+    setIsLoading(false);
+  })
 
   async function fetchTransaksi(userId?: string) {
     let query = supabase.from("transaksi").select("*");
@@ -31,12 +47,21 @@ export default function Home() {
       query = query.or(`user_id.eq.${userId},user_id.is.null`);
     } else {
       // Jika tidak login, hanya ambil data yang user_idnya null (anonim)
-      query = query.is('user_id', null);
+      query = query.is("user_id", null);
     }
 
     const { data } = await query.order("created_at", { ascending: false });
 
     if (data) setTransaksi(data);
+  }
+
+  const loginGoogle = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      }
+    })
   }
 
   const tambahTransaksi = async () => {
@@ -46,10 +71,13 @@ export default function Home() {
       nama: inputNama,
       harga: Number(inputHarga),
       kategori: inputKategori,
-      user_id: user ? user.id : null
+      user_id: user ? user.id : null,
     };
-    
-    const { data, error } = await supabase.from("transaksi").insert([payload]).select();
+
+    const { data, error } = await supabase
+      .from("transaksi")
+      .insert([payload])
+      .select();
 
     if (!error && data) {
       setTransaksi([data[0], ...transaksi]);
@@ -68,19 +96,36 @@ export default function Home() {
 
   const total = transaksi.reduce((acc, curr) => acc + curr.harga, 0);
 
+  if (isLoading) return <div className="p-10 text-center">Memuat data...</div>;
+
   return (
     <main className="min-h-screen bg-gray-50 p-6 md:p-12">
       {/* Letakkan di bagian paling atas di dalam main */}
-<div className="flex justify-between items-center mb-6">
-  <p className="text-sm text-gray-500">
-    Mode: <span className="font-bold text-blue-600">{user ? "Personal" : "Anonim"}</span>
-  </p>
-  {user ? (
-    <button onClick={() => supabase.auth.signOut()} className="text-sm bg-gray-200 px-3 py-1 rounded-lg">Logout</button>
-  ) : (
-    <button onClick={() => supabase.auth.signInWithOAuth({ provider: 'google' })} className="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-lg">Login</button>
-  )}
-</div>
+      <div className="flex justify-between items-center mb-6">
+        <p className="text-sm text-gray-500">
+          Mode:{" "}
+          <span className="font-bold text-blue-600">
+            {user ? "Personal" : "Anonim"}
+          </span>
+        </p>
+        {user ? (
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="text-sm bg-gray-200 px-3 py-1 rounded-lg"
+          >
+            Logout
+          </button>
+        ) : (
+          <button
+            onClick={() =>
+              supabase.auth.signInWithOAuth({ provider: "google" })
+            }
+            className="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-lg"
+          >
+            Login
+          </button>
+        )}
+      </div>
 
       <div className="max-w-xl mx-auto">
         {/* Header Card */}
@@ -146,8 +191,11 @@ export default function Home() {
               key={item.id}
               className="bg-white p-4 rounded-2xl flex items-center justify-between shadow-sm border border-gray-50 group"
             >
+
+              <div className={`absolute left-0 top-0 bottom-0 w-1 ${item.user_id ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
+                <div className={`p-3 ${item.user_id ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
                   {item.kategori === "Makanan" && <Utensils size={18} />}
                   {item.kategori === "Transport" && <Car size={18} />}
                   {item.kategori === "Belanja" && <ShoppingBag size={18} />}
@@ -155,17 +203,26 @@ export default function Home() {
                 </div>
                 <div>
                   <p className="font-semibold text-gray-800">{item.nama}</p>
+                  {/* Label Kecil */}
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border ${item.user_id ? 'border-green-200 text-green-600 bg-green-50' : 'border-gray-200 text-gray-400 bg-gray-50'}`}>
+                    {item.user_id ? 'Personal' : 'Anonim'}
+                  </span>
                   <p className="text-xs text-gray-400">{item.kategori}</p>
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <p className="font-bold text-red-500">- {item.harga.toLocaleString('id-ID')}</p>
+                <p className="font-bold text-red-500">
+                  - {item.harga.toLocaleString("id-ID")}
+                </p>
+                {/* Tombol hapus hanya muncul jika itu data miliknya atau jika data itu anonim (opsional) */}
+                {(user?.id == item.user_id || !item.user_id) && (
                 <button
-                onClick={() => hapusTransaksi(item.id)}
-                className="text-gray-300 hover:text-red-500 transition-colors"
+                  onClick={() => hapusTransaksi(item.id)}
+                  className="text-gray-300 hover:text-red-500 transition-colors"
                 >
                   <Trash2 size={18} />
                 </button>
+                )}
               </div>
             </div>
           ))}
