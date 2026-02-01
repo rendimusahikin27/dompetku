@@ -1,6 +1,7 @@
 "use client";
 import { Car, PlusCircle, ShoppingBag, Trash2, Utensils, Wallet } from "lucide-react";
-import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const [transaksi, setTransaksi] = useState<
@@ -10,22 +11,34 @@ export default function Home() {
   const [inputHarga, setInputHarga] = useState("");
   const [inputKategori, setInputKategori] = useState("Lainnya");
 
-  const tambahTransaksi = () => {
-    if (!inputNama || !inputHarga) return;
+  useEffect(() => {
+    fetchTransaksi();
+  }, []);
 
-    const baru = {
-      id: Date.now(),
-      nama: inputNama,
-      harga: Number(inputHarga),
-      kategori: inputKategori,
-    };
-    setTransaksi([baru, ...transaksi]);
-    setInputNama("");
-    setInputHarga("");
+  async function fetchTransaksi() {
+    const { data } = await supabase.from("transaksi").select("*").order("created_at", { ascending: false });
+
+    if (data) setTransaksi(data);
+  }
+
+  const tambahTransaksi = async () => {
+    if (!inputNama || !inputHarga) return;
+    
+    const { data, error } = await supabase.from("transaksi").insert([{ nama: inputNama, harga: Number(inputHarga), kategori: inputKategori }]).select();
+
+    if (!error && data) {
+      setTransaksi([data[0], ...transaksi]);
+      setInputNama("");
+      setInputHarga("");
+    }
   };
 
-  const hapusTransaksi = (id: number) => {
-    setTransaksi(transaksi.filter((item) => item.id !== id));
+  const hapusTransaksi = async (id: number) => {
+    const { error } = await supabase.from("transaksi").delete().eq("id", id);
+
+    if (!error) {
+      setTransaksi(transaksi.filter((item) => item.id !== id));
+    }
   };
 
   const total = transaksi.reduce((acc, curr) => acc + curr.harga, 0);
