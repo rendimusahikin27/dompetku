@@ -50,18 +50,3 @@ npm run dev
 ![Preview Aplikasi](./screenshots/preview.png)
 
 Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
-
-
----
-
-### Tips Tambahan:
-Nanti setelah aplikasi kamu terbit di Vercel, jangan lupa kembali ke file ini untuk menambahkan link **Live Demo** di bawah judul utama. Contoh:
-`[Live Demo](https://dompetku-kamu.vercel.app)`
-
-### Pesan Commit:
-Mari kita tandai dokumentasi ini:
-
-```bash
-git add README.md
-git commit -m "docs: menambahkan dokumentasi README yang lengkap"
-git push origin main
