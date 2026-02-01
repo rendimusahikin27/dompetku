@@ -27,27 +27,31 @@ export default function Home() {
     setIsClient(true);
 
     const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       setUser(user);
       fetchTransaksi(user?.id);
       setIsLoading(false);
     };
     getUser();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN') {
-        setUser(session?.user);
-        fetchTransaksi(session?.user?.id);
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null);
-        fetchTransaksi();
-      }
-    });
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        if (event === "SIGNED_IN") {
+          setUser(session?.user);
+          fetchTransaksi(session?.user?.id);
+        } else if (event === "SIGNED_OUT") {
+          setUser(null);
+          fetchTransaksi();
+        }
+      },
+    );
 
     return () => {
       authListener.subscription.unsubscribe();
-    }
-  }, [])
+    };
+  }, []);
 
   async function fetchTransaksi(userId?: string) {
     let query = supabase.from("transaksi").select("*");
@@ -106,6 +110,38 @@ export default function Home() {
     }
   };
 
+  // Export
+  const exportCSV = () => {
+    if (transaksi.length === 0) return alert("Tidak ada data untuk diekspor");
+
+    // Buat Header CSV
+    const header = ["Nama Transaksi", "Harga", "Kategori", "Tanggal"];
+
+    // Map data transaksi menjadi baris baris CSV
+    const rows = transaksi.map((t: any) => [
+      t.nama,
+      t.harga,
+      t.kategori,
+      new Date(t.created_at || Date.now()).toLocaleDateString("id-ID"),
+    ]);
+
+    // Gabungkan header dan baris dengan koma (CSV Format)
+    const csvContent = [header, ...rows].map((e) => e.join(",")).join("\n");
+
+    // Buat file download di browser
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute(
+      "download",
+      `Laporan_Dompetku_${user ? "Pribadi" : "Anonim"}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const total = transaksi.reduce((acc, curr) => acc + curr.harga, 0);
 
   if (isLoading) return <div className="p-10 text-center">Memuat data...</div>;
@@ -142,15 +178,15 @@ export default function Home() {
   ].filter((d) => d.value > 0);
 
   const logout = async () => {
-  await supabase.auth.signOut();
-  
-  // Bersihkan semua state secara manual agar UI langsung berubah
-  setUser(null);
-  setTransaksi([]); 
-  
-  // Ambil kembali data anonim (karena status sekarang sudah tidak login)
-  fetchTransaksi();
-};
+    await supabase.auth.signOut();
+
+    // Bersihkan semua state secara manual agar UI langsung berubah
+    setUser(null);
+    setTransaksi([]);
+
+    // Ambil kembali data anonim (karena status sekarang sudah tidak login)
+    fetchTransaksi();
+  };
 
   return (
     <main className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
@@ -348,6 +384,32 @@ export default function Home() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+          Riwayat Terakhir
+        </h3>
+        <button
+          onClick={exportCSV}
+          className="text-xs font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition border border-blue-100 flex items-center gap-2"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export CSV
+        </button>
       </div>
     </main>
   );
