@@ -28,40 +28,28 @@ Dompetku adalah aplikasi pelacak keuangan modern yang dibangun dengan **Next.js 
 
 ## 📦 Jalankan Secara Lokal
 
-1. Clone repositori ini:
+Ikuti langkah-langkah berikut untuk menjalankan project di komputer kamu:
+
+1. **Clone repositori ini:**
    ```bash
-   git clone [https://github.com/rendimusahikin27/dompetku.git](https://github.com/rendimusahikin27/dompetku.git)
-Instal dependensi:
+   git clone https://github.com/rendimusahikin27/dompetku.git
+   cd dompetku
 
-Bash
-npm install
-Buat file .env.local dan masukkan kredensial Supabase kamu:
+2. **Install defendensi:**
+   ```bash
+   npm install
 
-Cuplikan kode
+3. **Konfigurasi Environment:**
+   ```bash
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-Jalankan server pengembangan:
 
-Bash
-npm run dev
+4. **Jalankan server pengembangan:**
+   ```bash
+   npm run dev
 
 📸 Preview
 
 ![Preview Aplikasi](./screenshots/preview.png)
 
 Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
-
-
----
-
-### Tips Tambahan:
-Nanti setelah aplikasi kamu terbit di Vercel, jangan lupa kembali ke file ini untuk menambahkan link **Live Demo** di bawah judul utama. Contoh:
-`[Live Demo](https://dompetku-kamu.vercel.app)`
-
-### Pesan Commit:
-Mari kita tandai dokumentasi ini:
-
-```bash
-git add README.md
-git commit -m "docs: menambahkan dokumentasi README yang lengkap"
-git push origin main
