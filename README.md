@@ -1,5 +1,9 @@
 # 💰 Dompetku - Personal Finance Tracker
 
+[![Live Demo](https://img.shields.io/badge/demo-online-green.svg)](https://dompetku-puce.vercel.app)
+
+> **Live Demo:** [https://dompetku-puce.vercel.app](https://dompetku-puce.vercel.app)
+
 Dompetku adalah aplikasi pelacak keuangan modern yang dibangun dengan **Next.js 14**, **Supabase**, dan **Tailwind CSS**. Aplikasi ini memungkinkan pengguna untuk mencatat transaksi secara anonim maupun personal melalui integrasi Google OAuth.
 
 
@@ -26,7 +30,7 @@ Dompetku adalah aplikasi pelacak keuangan modern yang dibangun dengan **Next.js 
 
 1. Clone repositori ini:
    ```bash
-   git clone [https://github.com/username-kamu/dompetku.git](https://github.com/username-kamu/dompetku.git)
+   git clone [https://github.com/rendimusahikin27/dompetku.git](https://github.com/rendimusahikin27/dompetku.git)
 Instal dependensi:
 
 Bash
@@ -40,8 +44,10 @@ Jalankan server pengembangan:
 
 Bash
 npm run dev
+
 📸 Preview
-(Opsional: Kamu bisa menambahkan screenshot aplikasi di sini setelah deploy nanti)
+
+
 
 Dibuat dengan ❤️ untuk manajemen keuangan yang lebih baik.
 
