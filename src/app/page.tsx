@@ -58,15 +58,15 @@ export default function Home() {
         </div>
 
         {/* Input Form Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
-          <div className="grid grid-cols-1 gap-4">
+        <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+          <div className="flex flex-col gap-3">
             <input
               className="p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
               placeholder="Sedang belanja apa?"
               value={inputNama}
               onChange={(e) => setInputNama(e.target.value)}
             />
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 className="flex-1 p-3 bg-gray-50 rounded-xl border-none focus:ring-2 focus:ring-blue-500 outline-none"
                 type="number"
