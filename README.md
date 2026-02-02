@@ -1,6 +1,6 @@
 # 💰 Dompetku - Personal Finance Tracker
 
-[![Live Demo](https://img.shields.io/badge/demo-online-green.svg)](https://dompetku-puce.vercel.app)
+[![Live Demo](https://img.shields.io/badge/demo-online-green.svg?style=for-the-badge)](https://dompetku-puce.vercel.app)
 
 > **Live Demo:** [https://dompetku-puce.vercel.app](https://dompetku-puce.vercel.app)
 
